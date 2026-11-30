@@ -850,6 +850,7 @@ html.estilo-c .pet-flut .corpo-f{font-size:28px}html.estilo-c .pet-flut .corpo-f
 .mtw .mt-h small{display:block;font-size:12.5px;color:var(--sub);margin-top:2px}
 .mtw .mt-x{width:36px;height:36px;border-radius:11px;border:1px solid var(--borda);background:var(--glass);color:var(--sub);display:grid;place-items:center;flex:none}
 .mtw .mt-x svg{width:16px;height:16px}
+.mtw .mt-nuvem{text-align:center;font-size:12.5px;color:var(--sub);margin:16px 0 0}
 .mtw .mt-mes{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 #dlg .mt-lb{display:block;font:700 13px system-ui;color:var(--sub);margin-top:10px}
 #dlg .mt-lb input,#dlg .mt-lb select{display:block;width:100%;box-sizing:border-box;margin-top:5px;min-height:46px;border-radius:14px;border:1px solid rgba(128,110,170,.35);background:var(--glass2,rgba(255,255,255,.08));color:var(--txt);font:16px system-ui;padding:0 12px}
@@ -1491,6 +1492,35 @@ P.meta=P.meta||'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><c
 function telaPainel(){const G='https://arnoldsuheth.github.io/super-visao-app/g/?direto=1';
  const B=[['novo','mais','Novo funcionário','cadastro para aprovar'],['ocorrencia','doc','Ocorrência','advertência, falta, atraso'],['atestado','alerta','Atestado','com foto do documento'],['doc-gerenciais','painel','Documentos gerenciais','planilhas e modelos'],['doc-parede','parede','De parede','para imprimir e fixar'],['doc-caixa','caixa','De caixa','rotina do caixa']];
  return '<div class="mtw"><h2 class="tit">Painel gerencial</h2><p class="sub">Os botões do painel dos gerentes, direto do seu app.</p><div class="pg-grid sec">'+B.map(([h,i,t,s])=>'<a class="pg-b" href="'+G+'#'+h+'" target="_blank" rel="noopener">'+ic(i)+'<span><b>'+t+'</b><small>'+s+'</small></span></a>').join('')+'</div></div>'}
+/* ---------- Kit Gerente na nuvem (30/11/2026): meta e notas da loja salvas no servidor do SUPER VISÃO.
+   Entra com o código da loja (o mesmo da Minha equipe). Cada loja só vê os dados dela. ---------- */
+const KN=(()=>{const DB='https://mgqwzaizkllkqqqbbcna.supabase.co',KEY='sb_publishable_nBJrSlD-qcQg26UIhVCWkQ_d9_fZCPc',CFG='6f4d9def-670c-470b-893d-e1d8da46a971',ST=CHAVE+'_kitsync';
+ const cod=()=>{try{return localStorage.getItem(CHAVE+'_eqcod')||''}catch(e){return ''}};
+ let st={};try{st=JSON.parse(localStorage.getItem(ST)||'{}')||{}}catch(e){}st.ts=st.ts||{};st.h=st.h||{};
+ const guarda=()=>{try{localStorage.setItem(ST,JSON.stringify(st))}catch(e){}};
+ const pega=k=>k==='meta'?S.meta:S.notas,hs=v=>{const t=JSON.stringify(v||null);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
+ let estado='',ocupado=false,tm=null;
+ async function rpc(f,b){const r=await fetch(DB+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({p_cfg:CFG,p_codigo:cod()},b))});if(!r.ok)throw Error('rede');return r.json()}
+ const porId=(a,b)=>{const m=new Map();(b||[]).forEach(x=>x&&x.id&&m.set(x.id,x));(a||[]).forEach(x=>x&&x.id&&m.set(x.id,x));return [...m.values()]};
+ function juntaMeta(l,r){l=l||{};r=r||{};const del=[...new Set([...(l.del||[]),...(r.del||[])])].slice(-500),metas=Object.assign({},r.metas||{});
+  Object.entries(l.metas||{}).forEach(([k,v])=>{const o=metas[k];if(!o||(v.em||0)>=(o.em||0))metas[k]=v});
+  return {metas,lanc:porId(l.lanc,r.lanc).filter(x=>!del.includes(x.id)),del}}
+ function juntaNotas(l,r){l=l||{};r=r||{};return Object.assign({},r,l,{pastas:porId(l.pastas,r.pastas),itens:porId(l.itens,r.itens)})}
+ async function puxar(){if(!cod()||ocupado)return;ocupado=true;
+  try{const R=await rpc('kit_puxar',{});if(R.erro){estado=R.erro;return}let mudou=false;
+   for(const k of ['meta','notas']){const it=(R.itens||{})[k];if(!it)continue;if(st.ts[k]&&it.atualizado<=st.ts[k])continue;
+    const loc=pega(k),sujo=st.h[k]!==hs(loc),novo=k==='meta'?juntaMeta(loc,it.dados):(sujo||!st.ts[k]?juntaNotas(loc,it.dados):it.dados);
+    if(k==='meta')S.meta=novo;else S.notas=novo;st.ts[k]=it.atualizado;st.h[k]=hs(it.dados);mudou=true}
+   if(mudou){guarda();salvar();try{render()}catch(e){}}
+   estado='ok';await enviar()}
+  catch(e){estado='off'}finally{ocupado=false}}
+ async function enviar(){if(!cod())return;for(const k of ['meta','notas']){const v=pega(k);if(!v)continue;const h=hs(v);if(st.h[k]===h)continue;
+   try{const R=await rpc('kit_salvar',{p_chave:k,p_dados:v});if(R&&R.ok){st.ts[k]=R.atualizado;st.h[k]=h;guarda();estado='ok'}else estado=(R&&R.erro)||'off'}catch(e){estado='off'}}}
+ setInterval(()=>{if(cod()&&!ocupado)enviar()},4000);setInterval(puxar,60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()});
+ let ult='';setInterval(()=>{const c=cod();if(c&&c!==ult){ult=c;puxar()}},1500);
+ return {puxar,enviar,linha:()=>!cod()?'Para salvar na nuvem e não perder nada, entre em Minha equipe com o código da loja.':estado==='off'?'Sem internet agora. Salvo no celular; vai para a nuvem quando voltar.':estado&&estado!=='ok'?estado:'Salvo na nuvem da loja.'}})();
+
 /* ---------- Minha meta (30/11/2026, Arnold): meta da loja digitada pela gerente, lançamento diário ou semanal,
    histórico, PDF e envio pelo WhatsApp com Bom dia / Boa tarde / Boa noite. Só a loja dela. ---------- */
 const MT=(()=>{
@@ -1528,7 +1558,7 @@ const MT=(()=>{
   <div class="mt-bt"><button class="btn p" data-mt="lancar">${ic('mais')} Lançar resultado</button><button class="btn" data-mt="metas">Editar metas</button></div>
   <div class="sec"><h3>Histórico de ${nomeMes(mes)}</h3><div class="vidro cartao">${D.L.length?D.L.slice().sort((a,b)=>b.d.localeCompare(a.d)).map(x=>`<div class="mt-h"><span><b>${x.tipo==='semana'?x.s+'ª semana (total)':fmtData(x.d,{weekday:'short',day:'2-digit',month:'2-digit'})}</b><small>${R(x.v)}${x.pa?' · PA '+dec(x.pa):''}${x.vv?' · VVPA '+Math.round(x.vv):''}</small></span><button class="mt-x" data-mt="tirar" data-id="${x.id}" aria-label="Apagar">${ic('x')}</button></div>`).join(''):'<p class="sub">Nenhum lançamento ainda. Toque em "Lançar resultado".</p>'}</div></div>
   <div class="mt-bt"><button class="btn" data-mt="pdf">${ic('doc')} Gerar PDF</button><button class="btn" data-mt="zap">Enviar ao supervisor</button></div>`}
-  <div class="mt-mes"><button class="btn peq" data-mt="mesv">Mês anterior</button>${mes!==hoje().slice(0,7)?`<button class="btn peq" data-mt="mesh">Voltar para este mês</button>`:''}</div></div>`}
+  ${typeof KN==='object'?`<p class="mt-nuvem">${esc(KN.linha())}</p>`:''}<div class="mt-mes"><button class="btn peq" data-mt="mesv">Mês anterior</button>${mes!==hoje().slice(0,7)?`<button class="btn peq" data-mt="mesh">Voltar para este mês</button>`:''}</div></div>`}
  function formMetas(){const M=base(),mt=M.metas[mes]||{mes:'',w:['','','',''],pa:'',vv:''};const f=v=>v===''||v==null?'':(+v).toLocaleString('pt-BR',{maximumFractionDigits:2});
   dlg(`<h3>Metas de ${nomeMes(mes)}</h3><p class="sub">Digite uma vez por mês. O app faz as contas.</p><form>
   <label class="mt-lb">Meta do mês (R$)<input name="mes" inputmode="decimal" value="${f(mt.mes)}" required></label>
@@ -1537,7 +1567,7 @@ const MT=(()=>{
   <p class="sub" style="margin-top:8px">Sem as semanas? Deixe em branco que o app divide a meta do mês.</p>
   <div class="dlg-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn p">Salvar metas</button></div></form>`,F=>{
    const tot=num(F.get('mes'))||0;let w=[0,1,2,3].map(i=>num(F.get('w'+i))||0);if(!w.some(Boolean)){const d=nDias(mes);w=[7,7,7,d-21].map(n=>Math.round(tot*n/d))}
-   M.metas[mes]={mes:tot,w,pa:num(F.get('pa'))||0,vv:num(F.get('vv'))||0};toast('Metas salvas')})}
+   M.metas[mes]={mes:tot,w,pa:num(F.get('pa'))||0,vv:num(F.get('vv'))||0,em:Date.now()};toast('Metas salvas')})}
  function formLanc(){const h=hoje().slice(0,7)===mes?hoje():mes+'-01';
   dlg(`<h3>Lançar resultado</h3><form><div class="mt-tipo"><label><input type="radio" name="tipo" value="dia" checked> Do dia</label><label><input type="radio" name="tipo" value="semana"> Total da semana</label></div>
   <label class="mt-lb mt-ld">Dia<input type="date" name="d" value="${h}"></label>
@@ -1565,7 +1595,7 @@ const MT=(()=>{
  document.addEventListener('click',e=>{const a=e.target.closest('[data-mt]');if(!a)return;e.preventDefault();const t=a.dataset.mt,M=base();
   switch(t){case 'per':per=a.dataset.p==='mes'?'mes':+a.dataset.p;break;
    case 'metas':formMetas();return;case 'lancar':formLanc();return;
-   case 'tirar':if(!confirm('Apagar este lançamento?'))return;M.lanc=M.lanc.filter(x=>x.id!==a.dataset.id);break;
+   case 'tirar':if(!confirm('Apagar este lançamento?'))return;M.lanc=M.lanc.filter(x=>x.id!==a.dataset.id);(M.del=M.del||[]).push(a.dataset.id);break;
    case 'pdf':pdf();return;
    case 'zap':window.open('https://wa.me/'+ARNOLD+'?text='+encodeURIComponent(texto()),'_blank');return;
    case 'mesv':{const d=parse(mes+'-01');d.setMonth(d.getMonth()-1);mes=dstr(d).slice(0,7);per='auto';break}
