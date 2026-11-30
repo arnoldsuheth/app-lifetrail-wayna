@@ -813,7 +813,7 @@ html.estilo-c .barra{grid-template-columns:20px 72px 1fr 46px!important;text-ali
 
 html.estilo-c .pet-flut .pet-nome,html.estilo-c .pet-flut>small,html.estilo-c .pet-flut>span:not(.bolha){font-size:9.5px!important;padding:2px 7px!important}
 html.estilo-c .pet-flut .corpo-f{font-size:28px}html.estilo-c .pet-flut .corpo-f img,html.estilo-c .pet-flut .corpo-f svg,html.estilo-c .pet-flut .corpo-f>*{max-width:38px;max-height:44px}
-</style>
+.eq-env{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--borda)}.eq-env:last-child{border:0}.eq-env span{min-width:0}.eq-env b{display:block;font-size:14px;overflow-wrap:anywhere}.eq-env small{display:block;color:var(--sub);font-size:12px}.eq-env em{flex:none;font-style:normal;font-size:11.5px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap}.eq-st-ag{background:#f0a33a26;color:#f0a33a}.eq-st-ok{background:#3fb87826;color:#3fb878}.eq-st-no{background:#e5484d26;color:#e5484d}</style>
 </head>
 <body>
 <div class="ambiente" id="ambiente" aria-hidden="true"></div>
@@ -1282,13 +1282,14 @@ function telaAjuda(){return `<h2 class="tit">Como usar</h2><p class="sub">Toque 
  <button class="btn p cheio" data-ir="inicio" style="margin-top:20px">Voltar ao início</button>`}
 /* ---------- Minha equipe (24/11/2026): vem do SUPER VISÃO do Arnold e atualiza sozinho ---------- */
 const EQ=(()=>{const DB='https://mgqwzaizkllkqqqbbcna.supabase.co',KEY='sb_publishable_nBJrSlD-qcQg26UIhVCWkQ_d9_fZCPc',CFG='6f4d9def-670c-470b-893d-e1d8da46a971',K=CHAVE+'_eqcod',KC=CHAVE+'_eqcache'; // chave por cliente: o mesmo celular pode ter apps de lojas diferentes
- let d=null,erro='',ocupado=false;try{d=JSON.parse(localStorage.getItem(KC)||'null')}catch(e){}
+ let d=null,erro='',ocupado=false,env=null;try{env=JSON.parse(localStorage.getItem(KC+'_env')||'null')}catch(e){}try{d=JSON.parse(localStorage.getItem(KC)||'null')}catch(e){}
  const cod=()=>{try{return localStorage.getItem(K)||''}catch(e){return ''}};
  async function buscar(){if(!window.LT_EQUIPE||!cod()||ocupado)return;ocupado=true;
   try{const r=await fetch(DB+'/rest/v1/rpc/equipe_entrar',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_cfg:CFG,p_codigo:cod()})});
    const j=await r.json();if(!r.ok)throw 0;
    if(j&&j.erro){erro=j.erro;if(/encontrado/.test(j.erro)){try{localStorage.removeItem(K);localStorage.removeItem(KC)}catch(e){}d=null}}
-   else if(j){d=j;erro='';try{localStorage.setItem(KC,JSON.stringify(d))}catch(e){}}}
+   else if(j){d=j;erro='';try{localStorage.setItem(KC,JSON.stringify(d))}catch(e){}
+    try{const r2=await fetch(DB+'/rest/v1/rpc/equipe_meus_envios',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_cfg:CFG,p_codigo:cod()})});const j2=await r2.json();if(r2.ok&&j2&&Array.isArray(j2.envios)){env=j2.envios;try{localStorage.setItem(KC+'_env',JSON.stringify(env))}catch(e){}}}catch(e){}}}
   catch(e){erro=d?'Sem internet agora. Mostrando a última atualização.':'Sem internet agora. Tente de novo.'}
   ocupado=false;if(typeof tela!=='undefined'&&(tela==='equipe'||tela==='inicio'))render()}
  function entrar(c){if(!/^\d{4}$/.test(c)){erro='Digite os 4 números do código.';render();return}try{localStorage.setItem(K,c)}catch(e){}erro='';ocupado=false;render();buscar()}
@@ -1300,7 +1301,7 @@ const EQ=(()=>{const DB='https://mgqwzaizkllkqqqbbcna.supabase.co',KEY='sb_publi
   else if(t==='atualizar'){erro='';buscar();toast('Atualizando a equipe')}
   else if(t==='g'){try{localStorage.setItem('eq-codigo',cod())}catch(e){}window.open(a.getAttribute('href'),'_blank','noopener')}
   else if(t==='pessoa'){const p=(d&&d.pessoas||[]).find(x=>x.id===a.dataset.id);if(p)dlg(fichaPessoa(p))}});
- return {get d(){return d},get erro(){return erro},cod,buscar}})();
+ return {get d(){return d},get erro(){return erro},get env(){return env},cod,buscar}})();
 const dBR=s=>s?parse(s).toLocaleDateString('pt-BR'):'';
 const quando=s=>{const h=hoje();if(s===h)return 'Hoje';const a=dstr(new Date(Date.now()+864e5));if(s===a)return 'Amanhã';return s<h?fmtData(s)+' · atrasado':fmtData(s,{weekday:'short',day:'2-digit',month:'short'})};
 const iniciais=n=>String(n||'?').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
@@ -1327,6 +1328,8 @@ function telaEquipe(){
  <div class="eq-acoes"><a class="btn p" data-eq="g" href="${G}#novo">${ic('mais')} Novo funcionário</a><a class="btn" data-eq="g" href="${G}#ocorrencia">${ic('doc')} Ocorrência</a></div>
  <div class="sec"><h3>Agenda da equipe</h3><div class="vidro cartao eq-lista">${A.length?A.map(x=>`<div class="eq-ag" style="--c:${COR_EQ[x.tipo]||'var(--acc)'}"><span class="eq-dt">${quando(x.data)}</span><b>${esc(x.titulo)}</b></div>`).join(''):'<p class="sub">Nada marcado para os próximos 60 dias.</p>'}</div></div>
  <div class="sec"><h3>Pendências da loja ${PD.length?`<span class="eq-n">${PD.length}</span>`:''}</h3><div class="vidro cartao eq-lista">${PD.length?PD.map(x=>`<div class="eq-pd">${ic('alerta')}<span><b>${esc(x.titulo)}</b><small>${esc(x.tipo)}${x.desde?' · desde '+fmtData(x.desde):''}</small></span></div>`).join(''):'<p class="sub">Nenhuma pendência aberta.</p>'}</div></div>
+ ${(()=>{const E=EQ.env||[];if(!E.length)return '';const ST={novo:['aguardando o supervisor','eq-st-ag'],aprovado:['aprovado','eq-st-ok'],recusado:['não aprovado','eq-st-no']};const ag=E.filter(x=>x.status==='novo').length;
+  return `<div class="sec"><h3>Enviados ao supervisor ${ag?`<span class="eq-n">${ag}</span>`:''}</h3><div class="vidro cartao eq-lista">${E.slice(0,12).map(x=>{const s=ST[x.status]||[x.status,''];return `<div class="eq-env"><span><b>${esc(x.titulo)}</b><small>enviado ${new Date(x.criado).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})}</small></span><em class="${s[1]}">${s[0]}</em></div>`}).join('')}</div></div>`})()}
  <div class="sec"><h3>Pessoas <span class="eq-n">${P.length}</span></h3><div class="eq-pessoas">${P.map(p=>{const tag=p.exp?'experiência':p.ferias&&p.ferias.saida&&p.ferias.saida<=lim?'férias perto':'';
   return `<button class="vidro eq-p" data-eq="pessoa" data-id="${esc(p.id)}"><span class="eq-av ${p.gerente?'g':''}">${iniciais(p.nome)}</span><span class="eq-pt"><b>${p.gerente?ic('coroa','i eq-cor'):''}${esc(p.nome)}</b><small>${esc(p.cargo||'')}${p.inicio?' · desde '+parse(p.inicio).getFullYear():''}</small></span>${tag?`<em>${tag}</em>`:''}${(p.ocorrencias||[]).length?`<i class="eq-oc">${p.ocorrencias.length}</i>`:''}</button>`}).join('')}</div></div>
  <div class="eq-rodape"><button class="btn peq" data-eq="atualizar">Atualizar</button><button class="btn peq" data-eq="sair">Trocar loja</button></div>`}
