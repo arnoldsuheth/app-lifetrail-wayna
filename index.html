@@ -949,7 +949,7 @@ function pontosDiaAntigo(d){const ag=Math.min(S.meta_agua,S.agua[d]||0);const ta
 function cuidadoDia(d){const ag=Math.min(1,(S.agua[d]||0)/S.meta_agua);const p=S.treino.plano[parse(d).getDay()];const tr=S.treino.feitos.includes(d)||!(p&&p.ex.length)?1:0;
  const fe=S.fe[d]?1:0;const hab=S.habitos.length?Object.values(S.habDias[d]||{}).filter(Boolean).length/S.habitos.length:1;const bl=blocosDe(d),bf=S.blocosFeitos[d]||{};const tar=bl.length?bl.filter(b=>bf[b.id]).length/bl.length:(S.tarefas.some(t=>t.feito===d)?1:0);
  return {agua:ag,treino:tr,fe,rotina:Math.min(1,(hab+tar)/2),total:Math.round((ag+tr+fe+Math.min(1,(hab+tar)/2))/4*100)}}
-const PREVIA=/*PREVIA*/false;window.LT_TESTE=/*TESTE*/true;window.LT_EQUIPE=/*EQUIPE*/true;window.LT_VENDAS=/*VENDAS*/true;window.LT_NOTAS=/*NOTAS*/true;
+const PREVIA=/*PREVIA*/false;window.LT_TESTE=/*TESTE*/false;window.LT_EQUIPE=/*EQUIPE*/true;window.LT_VENDAS=/*VENDAS*/true;window.LT_NOTAS=/*NOTAS*/true;
 function xp(){if(PREVIA&&S.demoXp!=null)return S.demoXp;let x=0,d=S.pet.nasc;const h=hoje();while(difDias(d,h)>=0){x+=pontosDia(d);d=somaDias(d,1)}return x}
 function faseDe(x){let f=0;FASES.forEach((v,i)=>{if(x>=v[1])f=i});return f}
 function diasTristes(){let n=0,d=somaDias(hoje(),-1);while(difDias(S.pet.nasc,d)>=0&&cuidadoDia(d).total<25){n++;d=somaDias(d,-1)}return n}
