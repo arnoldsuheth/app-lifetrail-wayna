@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-tema="lavanda">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#a9d1f5">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -867,7 +867,7 @@ html.estilo-c .pet-flut .corpo-f{font-size:28px}html.estilo-c .pet-flut .corpo-f
 .mtw .pg-b b{display:block;font-size:15px}
 .mtw .pg-b small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
 </style>
-</head>
+<style id="regra-tela-fixa">html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{overflow-x:clip;overscroll-behavior-x:none}</style></head>
 <body>
 <div class="ambiente" id="ambiente" aria-hidden="true"></div>
 <div class="app">
@@ -1585,7 +1585,7 @@ const MT=(()=>{
   if(D.pa!=null)L.push(`*PA:* ${dec(D.pa)} (meta ${dec(D.mt.pa)})`);if(D.vv!=null)L.push(`*VVPA:* ${Math.round(D.vv)} (meta ${Math.round(D.mt.vv)})`);
   L.push('',c.assina||'');return L.join('\n').trim()}
  function pdf(){const D=dados(mes),c=window.LTX_CFG||{};const w=window.open('','_blank');if(!w){toast('Permita abrir janelas para gerar o PDF');return}
-  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Resultado ${esc(nomeMes(mes))}</title><style>body{font:14px/1.45 -apple-system,system-ui,sans-serif;color:#17181c;margin:24px}h1{font-size:22px;margin:0 0 2px}p{margin:0 0 14px;color:#666}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:8px 6px;border-bottom:1px solid #e6e6e9;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:11px;color:#777;letter-spacing:.06em}tfoot td{font-weight:800;border-top:2px solid #17181c}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.k div{border:1px solid #e6e6e9;border-radius:10px;padding:10px}.k small{display:block;color:#777;font-size:11px}.k b{font-size:17px}.dica{margin-top:16px;font-size:12px;color:#888}@media print{.dica{display:none}}</style></head><body>
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Resultado ${esc(nomeMes(mes))}</title><style>body{font:14px/1.45 -apple-system,system-ui,sans-serif;color:#17181c;margin:24px}h1{font-size:22px;margin:0 0 2px}p{margin:0 0 14px;color:#666}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{padding:8px 6px;border-bottom:1px solid #e6e6e9;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{font-size:11px;color:#777;letter-spacing:.06em}tfoot td{font-weight:800;border-top:2px solid #17181c}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.k div{border:1px solid #e6e6e9;border-radius:10px;padding:10px}.k small{display:block;color:#777;font-size:11px}.k b{font-size:17px}.dica{margin-top:16px;font-size:12px;color:#888}@media print{.dica{display:none}}</style></head><body>
   <h1>Resultado · ${esc(c.nomeLoja||loja())}</h1><p>${esc(nomeMes(mes))} de ${mes.slice(0,4)} · ${esc(c.gerente||'')}</p>
   <div class="k"><div><small>Vendido no mês</small><b>${R(D.tot)}</b></div><div><small>Meta do mês</small><b>${R(D.mt.mes)}</b></div><div><small>Falta por dia</small><b>${R(D.falta)}</b></div></div>
   <table><thead><tr><th>SEMANA</th><th>META</th><th>VENDIDO</th><th>%</th><th>PA</th><th>VVPA</th></tr></thead><tbody>${D.sem.map(x=>`<tr><td>${x.s}ª semana</td><td>${R(x.meta)}</td><td>${R(x.v)}</td><td>${x.meta?Math.round(x.v/x.meta*100):0}%</td><td>${x.pa==null?'—':dec(x.pa)}</td><td>${x.vv==null?'—':Math.round(x.vv)}</td></tr>`).join('')}</tbody>
