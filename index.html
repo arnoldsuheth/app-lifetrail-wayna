@@ -337,6 +337,7 @@ body{background:linear-gradient(180deg,color-mix(in srgb,var(--bg-top) 70%,trans
 .lembrete-tela{position:fixed;z-index:80;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translate(-50%,-140%);width:min(calc(100% - 24px),520px);display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;color:var(--txt);text-align:left;transition:transform .45s cubic-bezier(.3,1.4,.5,1);background:var(--glass2)!important;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
 .lembrete-tela.on{transform:translate(-50%,0)}
 .lembrete-tela>span{font-size:28px}.lembrete-tela div{flex:1;min-width:0}.lembrete-tela small{display:block;font:800 11px ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--sub);text-transform:uppercase}.lembrete-tela b{display:block;font-size:15px}.lembrete-tela i{color:var(--sub)}
+.cadeado[hidden]{display:none}
 .cadeado{position:fixed;inset:0;z-index:90;overflow:auto;display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left)) 40px;background:linear-gradient(180deg,var(--bg-top),var(--bg))}
 .cad-box{width:100%;max-width:440px;display:grid;gap:14px}
 .cad-err{min-height:18px;color:var(--menst);font-weight:700;font-size:13px;text-align:center;margin:0}
@@ -1914,7 +1915,7 @@ function financas(){if(!finMes)finMes=hoje().slice(0,7);const L=S.fin.filter(f=>
  <div class="sec"><h3>Lançamentos${finFiltro?` · ${finFiltro==='e'?'entradas':'saídas'} <button class="btn peq" data-acao="fin-filtro" data-v="">ver todos</button>`:''}</h3><div class="lista">${L.length?L.filter(f=>!finFiltro||f.tipo===finFiltro).map(f=>`<div class="linha"><span>${esc(f.desc)}<small>${fmtData(f.d)} · ${esc(f.c)}</small></span><b class="${f.tipo==='e'?'pos':'neg'}">${f.tipo==='e'?'+':'−'} ${brl(f.v)}</b><button class="ed2" data-acao="fin-ed" data-id="${f.id}" aria-label="Editar">${ic('lapis')}</button><button class="x" data-acao="fin-x" data-id="${f.id}" aria-label="Apagar">${ic('x')}</button></div>`).join(''):'<p class="vazio">Nenhum lançamento neste mês.</p>'}</div></div>`}
 
 function metas(){return `${voltar}<h2 class="tit">Minhas metas</h2><p class="sub">Atualize quando avançar. Cada passo conta.</p>
- <div class="lista sec">${S.metas.map(m=>{const p=m.alvo?Math.min(100,Math.round(m.atual/m.alvo*100)):0;const fmt=v=>m.un==='R$'?brl(v):v+' '+esc(m.un);return `<div class="meta-l"><div class="row"><b>${esc(m.t)}</b><button class="x" data-acao="meta-x" data-id="${m.id}" aria-label="Apagar meta">${ic('x')}</button></div><div class="trilho" style="margin:0"><i style="width:${p}%"></i></div>
+ <div class="lista sec">${S.metas.map(m=>{const p=m.alvo?Math.min(100,Math.round(m.atual/m.alvo*100)):0;const fmt=v=>m.un==='R$'?brl(v):String(v).replace('.',',')+' '+esc(m.un);return `<div class="meta-l"><div class="row"><b>${esc(m.t)}</b><button class="x" data-acao="meta-x" data-id="${m.id}" aria-label="Apagar meta">${ic('x')}</button></div><div class="trilho" style="margin:0"><i style="width:${p}%"></i></div>
   <div class="row"><small style="flex:1;color:var(--sub)">${fmt(m.atual)} de ${fmt(m.alvo)} · ${p}%</small><button class="btn peq" data-acao="meta-menos" data-id="${m.id}" aria-label="Diminuir">${ic('menos')}</button><button class="btn peq" data-acao="meta-mais" data-id="${m.id}" aria-label="Aumentar">${ic('mais')}</button><button class="btn peq" data-acao="meta-valor" data-id="${m.id}">Atualizar</button></div></div>`}).join('')}</div>
  <form class="vidro cartao sec" data-form="meta" style="display:grid;gap:8px"><input name="t" placeholder="Nova meta. Ex.: ler 2 livros" maxlength="60" required><div class="grade2"><input name="alvo" inputmode="decimal" placeholder="Alvo. Ex.: 2" required aria-label="Alvo"><input name="un" placeholder="Unidade. Ex.: livros ou R$" maxlength="15" aria-label="Unidade"></div><button class="btn p cheio">Criar meta</button></form>`}
 
@@ -1932,7 +1933,8 @@ function perfil(){const T=[['ceu','Céu','linear-gradient(180deg,#8ec5f5,#e9f3fc
 
 /* ---------- ações ---------- */
 function dlg(html,ok){const d=$('#dlg');d.innerHTML=html;d.showModal();const f=d.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();if(ok(new FormData(f))!==false){d.close();salvar();render()}};d.querySelectorAll('[data-fechar]').forEach(b=>b.onclick=()=>d.close())}
-const num=v=>parseFloat(String(v).replace(/\./g,'').replace(',','.'))||0;
+/* 28/12/2026: "3.4" virava 34. Ponto só é milhar quando vem com 3 números depois (1.250); senão é vírgula */
+const num=v=>{let x=String(v==null?'':v).replace(/[R$\s]/g,'');if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(x))x=x.replace(/\./g,'');return parseFloat(x)||0},virg=n=>String(n==null?'':n).replace('.',',');
 document.addEventListener('click',e=>{const fc=e.target.closest('dialog [data-fechar]');if(fc){const dd=fc.closest('dialog');setTimeout(()=>dd.open&&dd.close(),0)}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-ir],[data-acao]');if(!a)return;
  if(a.dataset.ir){const dd=a.closest('dialog');if(dd)dd.close();ir(a.dataset.ir);return}
@@ -1996,7 +1998,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-ir],[data-
  case 'fin-x':S.fin=S.fin.filter(x=>x.id!==id);break;
  case 'meta-x':S.metas=S.metas.filter(x=>x.id!==id);break;
  case 'meta-mais':case 'meta-menos':{const m=S.metas.find(x=>x.id===id);const passo=m.un==='R$'?50:1;m.atual=Math.max(0,m.atual+(a.dataset.acao==='meta-mais'?passo:-passo));break}
- case 'meta-valor':{const m=S.metas.find(x=>x.id===id);dlg(`<h3>${esc(m.t)}</h3><form style="display:grid;gap:10px"><label class="campo">Quanto já alcançou?<input name="v" inputmode="decimal" value="${m.atual}" required></label><label class="campo">Alvo<input name="a" inputmode="decimal" value="${m.alvo}" required></label><div class="dlg-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn p">Salvar</button></div></form>`,f=>{m.atual=num(f.get('v'));m.alvo=num(f.get('a'))||m.alvo});return}
+ case 'meta-valor':{const m=S.metas.find(x=>x.id===id);dlg(`<h3>${esc(m.t)}</h3><form style="display:grid;gap:10px"><label class="campo">Quanto já alcançou?<input name="v" inputmode="decimal" value="${virg(m.atual)}" required></label><label class="campo">Alvo<input name="a" inputmode="decimal" value="${virg(m.alvo)}" required></label><div class="dlg-acoes"><button type="button" class="btn" data-fechar>Cancelar</button><button class="btn p">Salvar</button></div></form>`,f=>{m.atual=num(f.get('v'));m.alvo=num(f.get('a'))||m.alvo});return}
  case 'tema':document.documentElement.dataset.tema=v;try{localStorage.setItem(CHAVE_TEMA,v)}catch(e){}break;
  case 'foto':$('#arquivo-foto').click();return;
  case 'copia':copia();return;
